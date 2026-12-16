@@ -66,8 +66,8 @@
 ```bash
 ssh user@IP_ФЛЕШКИ
 sudo apt-get install -y git
-git clone https://github.com/<ТВІЙ_НІК>/<НАЗВА_РЕПО>.git
-cd <НАЗВА_РЕПО>
+git clone https://github.com/arsenius88/openstick-portal.git
+cd openstick-portal
 sudo bash portal.sh
 ```
 
