@@ -52,7 +52,7 @@
 
 - OpenStick з **Debian** (arm64/aarch64), доступ по **SSH**.
 - **NetworkManager** керує `wlan0` (`nmcli` має працювати).
-- Інтернет на свистку під час встановлення (через 4G або Wi-Fi): скрипт ставить пакети й качає `ttyd`.
+- **Робочий інтернет на свистку під час встановлення** (через 4G або Wi-Fi). Скрипт ставить пакети з `deb.debian.org` і качає `ttyd` з GitHub, тож без інтернету він завершиться помилками `Temporary failure resolving` та `Unable to locate package`. Як підключитись, описано в [кроці 1](#крок-1-підключись-до-свистка-по-ssh).
 - Права `root` (через `sudo`).
 - *Необов'язково:* `modemmanager` для розділу «4G і трафік» (див. [вирішення проблем](#вирішення-проблем)).
 
@@ -71,7 +71,7 @@ cd openstick-portal
 sudo bash portal.sh
 ```
 
-Скрипт запитає пароль, а за хвилину-дві напише `Готово`. Далі відкрий у браузері `http://IP_ФЛЕШКИ`.
+Перед запуском переконайся, що на свистку є інтернет (`ping -c 3 github.com`). Скрипт запитає пароль, а за хвилину-дві напише `Готово`. Далі відкрий у браузері `http://IP_ФЛЕШКИ`.
 
 ---
 
@@ -87,10 +87,27 @@ ssh user@192.168.68.1
 
 Дізнатись IP свистка, якщо він уже в Wi-Fi: у роутері (список клієнтів) або `hostname -I` на самому свистку.
 
-Перевір, що інтернет є:
+Перевір, що інтернет є (це **обов'язково** перед встановленням):
 
 ```bash
 ping -c 3 github.com
+```
+
+Якщо пінг не проходить, підключи свисток до Wi-Fi:
+
+```bash
+sudo nmcli connection down hotspot 2>/dev/null
+sudo nmcli device wifi connect "НАЗВА_МЕРЕЖІ" password "ПАРОЛЬ"
+ping -c 3 github.com
+```
+
+> [!NOTE]
+> Якщо ти зайшов по SSH через саму точку доступу `hotspot`, після її вимкнення з'єднання обірветься. Підключись заново за новою IP-адресою свистка в Wi-Fi (її видно в роутері) або працюй по USB.
+
+Якщо пінг до IP проходить, а імена не розпізнаються (`Temporary failure resolving`), проблема в DNS:
+
+```bash
+echo "nameserver 8.8.8.8" | sudo tee /etc/resolv.conf
 ```
 
 ### Крок 2. Підготуй точку доступу `hotspot`
@@ -118,8 +135,8 @@ sudo nmcli connection add type wifi ifname wlan0 con-name hotspot \
 
 ```bash
 sudo apt-get update && sudo apt-get install -y git
-git clone https://github.com/<ТВІЙ_НІК>/<НАЗВА_РЕПО>.git
-cd <НАЗВА_РЕПО>
+git clone https://github.com/arsenius88/openstick-portal.git
+cd openstick-portal
 ```
 
 **Варіант Б: з комп'ютера через scp**:
